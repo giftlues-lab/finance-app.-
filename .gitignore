@@ -1,0 +1,50 @@
+# .gitignore — что Git не должен отслеживать.
+
+# --- IDE / инструменты ---
+# Файлы модулей IntelliJ IDEA / Android Studio (машинно-зависимые).
+*.iml
+
+# Кэш и рабочие файлы Gradle (восстанавливаются при сборке).
+.gradle/
+
+# Локальные пути (sdk.dir и т.п.) — у каждого разработчика свои.
+local.properties
+
+# Пользовательские настройки IDE.
+.idea/
+.navigation/
+
+# --- Артефакты сборки ---
+# Результаты компиляции (классы, APK/AAB, отчёты).
+build/
+
+# Дампы трассировки/профилирования Android Studio.
+captures/
+
+# --- Native-сборка (NDK / CMake) ---
+.externalNativeBuild/
+.cxx/
+
+# --- Итоговые пакеты ---
+*.apk
+*.aab
+
+# --- КЛЮЧИ И СЕКРЕТЫ (никогда не коммитить) ---
+*.keystore
+*.jks
+keystore.properties
+signing.properties
+.env
+.env.*
+!.env.example
+secrets.properties
+api-keys.properties
+
+# --- Разное ---
+*.hprof
+*.log
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
