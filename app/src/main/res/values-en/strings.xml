@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Английская локализация строк (values-en). Имена строк совпадают с values/strings.xml. -->
+<resources>
+    <!-- Имя приложения (EN) -->
+    <string name="app_name">Finance</string>
+
+    <!-- Текст-заглушка на HomeScreen (EN) -->
+    <string name="home_placeholder">Home screen - stage 3</string>
+</resources>
