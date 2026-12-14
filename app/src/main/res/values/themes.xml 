@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    themes.xml (res/values) — тема приложения для светлого режима.
+
+    ВАЖНО: родитель — ФРЕЙМВОРКОВЫЙ стиль android:Theme.Material.Light.NoActionBar.
+    Он входит в состав Android SDK и доступен без зависимостей.
+    Поэтому НЕ используется Theme.Material3.DayNight.NoActionBar —
+    он живёт в библиотеке Material Components (com.google.android.material),
+    которой в проекте нет (Compose-библиотека androidx.compose.material3
+    НЕ содержит XML-тем). Если сослаться на него без библиотеки,
+    aapt2 упадёт с ошибкой «resource style/... not found».
+
+    Для тёмного режима есть переопределение в res/values-night/themes.xml.
+-->
+<resources>
+
+    <!-- Тема приложения. Наследуется от светлой фреймворковой Material-темы. -->
+    <style name="Theme.FinanceApp" parent="android:Theme.Material.Light.NoActionBar" />
+
+</resources>
