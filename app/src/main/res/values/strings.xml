@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Базовые строковые ресурсы приложения (локаль по умолчанию, ru). -->
+<resources>
+    <!-- Имя приложения (используется в AndroidManifest как android:label) -->
+    <string name="app_name">Финансы</string>
+
+    <!-- Текст-заглушка на HomeScreen -->
+    <string name="home_placeholder">Стартовый экран — этап 3</string>
+</resources>
