@@ -1,0 +1,56 @@
+# build.yml — CI-сборка debug APK.
+# ВАЖНО: используется системный gradle (НЕ ./gradlew), т.к. wrapper в репозиторий не коммитится.
+# Gradle 8.9 устанавливается автоматически через gradle/actions/setup-gradle@v4.
+
+name: Build APK
+
+on:
+  # Сборка при push в main
+  push:
+    branches: [ main ]
+
+  # Проверка PR, направленных в main
+  pull_request:
+    branches: [ main ]
+
+  # Ручной запуск из вкладки Actions -> Build APK -> Run workflow
+  workflow_dispatch:
+
+# Минимальные права токена (безопасность)
+permissions:
+  contents: read
+
+# Отмена устаревших запусков при новом коммите в ту же ветку
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Клонирование репозитория
+      - uses: actions/checkout@v4
+
+      # 2. Установка JDK 17 (Temurin — OpenJDK)
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # 3. Установка Gradle 8.9 + кэширование зависимостей
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      # 4. Сборка debug-APK с --stacktrace (для понятных логов при ошибке)
+      # ВАЖНО: gradle (системный), НЕ ./gradlew
+      - name: Build debug APK
+        run: gradle assembleDebug --stacktrace
+
+      # 5. Загрузка APK как артефакта workflow
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
