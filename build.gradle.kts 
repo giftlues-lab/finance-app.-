@@ -1,0 +1,21 @@
+// build.gradle.kts (корневой) — верхнеуровневый build-скрипт.
+// Здесь плагины только ОБЪЯВЛЯЮТСЯ (apply false), но НЕ применяются.
+// Реальное применение — в app/build.gradle.kts.
+// Версии берутся из version catalog (gradle/libs.versions.toml).
+
+plugins {
+    // Android Gradle Plugin — сборка Android-модулей
+    alias(libs.plugins.android.application) apply false
+
+    // Плагин Kotlin для Android
+    alias(libs.plugins.kotlin.android) apply false
+
+    // Плагин компилятора Jetpack Compose (Kotlin 2.0+)
+    alias(libs.plugins.kotlin.compose) apply false
+
+    // KSP — генерация кода на этапе компиляции (Hilt, Room)
+    alias(libs.plugins.ksp) apply false
+
+    // Hilt — DI поверх Dagger
+    alias(libs.plugins.hilt) apply false
+}
