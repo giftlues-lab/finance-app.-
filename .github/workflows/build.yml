@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # 1. Клонирование репозитория.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # 2. Установка JDK 17 (Temurin — OpenJDK).
       # Версия должна совпадать с jvmTarget/compileOptions в app/build.gradle.kts.
