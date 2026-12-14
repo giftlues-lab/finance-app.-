@@ -1,0 +1,31 @@
+# feature_request.yml — форма для предложения функциональности.
+
+name: ✨ Feature request
+description: Предложить новую функциональность
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Проблема
+      description: Какую проблему решит эта функция?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Предлагаемое решение
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Альтернативы
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Дополнительный контекст
