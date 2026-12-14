@@ -1,0 +1,87 @@
+# build.yml — workflow GitHub Actions для сборки debug-APK.
+#
+# Что делает:
+#   1) запускается на push в ветку main или вручную (workflow_dispatch);
+#   2) поднимает окружение: Ubuntu-latest + JDK 17 + Gradle 8.9;
+#   3) собирает debug-APK командой `gradle assembleDebug`;
+#   4) загружает APK как артефакт workflow (скачивается со страницы запуска).
+#
+# Файл лежит в .github/workflows/ — GitHub автоматически подхватывает
+# все *.yml/*.yaml из этой папки.
+#
+# ВАЖНО: gradlew (Gradle Wrapper) в проекте НЕ используется — вместо него
+# устанавливается Gradle 8.9 через actions/setup-gradle и вызывается
+# системный `gradle`. Если позже добавите wrapper (gradlew + gradle/wrapper/*),
+# команду стоит заменить на `./gradlew assembleDebug`, а шаг setup-gradle — на
+# кэширование wrapper'а (или оставить как есть, указав gradle-version из
+# gradle-wrapper.properties).
+
+# name — отображаемое имя workflow (видно во вкладке Actions и в бейджах).
+name: Build APK
+
+# on — триггеры запуска workflow.
+on:
+  # push в ветку main запускает сборку.
+  # Для других веток (feature/*, develop и т.п.) workflow не запустится —
+  # при необходимости добавьте их в список branches.
+  push:
+    branches: [ main ]
+
+  # workflow_dispatch — позволяет запустить workflow вручную
+  # (кнопка «Run workflow» во вкладке Actions). Удобно для отладки
+  # и пересборки без нового коммита.
+  workflow_dispatch:
+
+# jobs — список заданий. Сейчас одно — build.
+jobs:
+  # build — идентификатор задания (используется во внутренних ссылках,
+  # например needs: build). Отображаемое имя — тоже build.
+  build:
+    # runs-on — тип виртуальной машины (runner), на которой выполняется job.
+    # ubuntu-latest — стандартный Linux-раннер GitHub-hosted.
+    runs-on: ubuntu-latest
+
+    # steps — последовательность шагов. Выполняются по порядку;
+    # если шаг падает (ненулевой exit code) — job останавливается.
+    steps:
+      # Шаг 1: клонирование репозитория в рабочую директорию раннера.
+      # actions/checkout@v4 — официальный action, версия v4 (актуальная).
+      # Без него следующий шаг не увидит файлы проекта.
+      - uses: actions/checkout@v4
+
+      # Шаг 2: установка JDK 17 (Temurin — сборка Eclipse, бесплатная, OpenJDK).
+      # distribution: temurin — обязательный параметр для setup-java@v4
+      # (выбор вендора JDK). java-version: 17 — мажорная версия;
+      # должна совпадать с jvmTarget/compileOptions в app/build.gradle.kts (17).
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # Шаг 3: установка Gradle 8.9 и настройка кэширования.
+      # actions/setup-gradle@v4 — официальный action; при наличии wrapper
+      # кэширует зависимости автоматически. gradle-version: 8.9 —
+      # явная версия Gradle (нужна, т.к. wrapper в проекте отсутствует).
+      # Совместимость: Gradle 8.9 поддерживает AGP 8.5.x (наш agp = "8.5.2").
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      # Шаг 4: сборка debug-APK.
+      # `gradle assembleDebug` — стандартная задача AGP для сборки debug-варианта.
+      # Результат: app/build/outputs/apk/debug/app-debug.apk
+      # (debug-сборка не подписывается релизным ключом, подписана debug-ключом
+      # автоматически — этого достаточно для тестовых сборок).
+      - name: Build debug APK
+        run: gradle assembleDebug
+
+      # Шаг 5: загрузка APK как артефакта workflow.
+      # actions/upload-artifact@v4 — официальный action; артефакт доступен
+      # для скачивания со страницы запуска workflow (вкладка Summary/Artifacts).
+      #   name: app-debug  — имя артефакта (под этим именем он появится в UI);
+      #   path: app/build/outputs/apk/debug/app-debug.apk — путь к файлу
+      #         относительно корня репозитория (соответствует модулю :app).
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
