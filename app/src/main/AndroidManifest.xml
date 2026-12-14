@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    AndroidManifest.xml — манифест модуля :app.
+
+    Ключевые моменты:
+      • android:name=".FinanceApp" — класс Application (относительное имя):
+        com.acetools.finance.FinanceApp (@HiltAndroidApp — поднимает DI-контейнер).
+      • android:name=".MainActivity" — точка входа (@AndroidEntryPoint), LAUNCHER.
+      • Тема: @style/Theme.FinanceApp — собственная тема на основе фреймворковой
+        android:Theme.Material.Light.NoActionBar (см. res/values/themes.xml).
+        НЕ используется Theme.Material3.DayNight.NoActionBar из Material Components,
+        потому что библиотеки com.google.android.material в проекте нет.
+      • android:allowBackup="false" — финансовые данные не бэкапятся в облако.
+      • dataExtractionRules / fullBackupContent — страховка для Android 12+ и <= 11.
+      • localeConfig — per-app language на Android 13+ (ru, en).
+      • enableOnBackInvokedCallback — predictive back на Android 13+.
+      • Иконки (android:icon / roundIcon) НЕ указаны намеренно:
+        чтобы сборка не падала из-за отсутствующих mipmap-ресурсов.
+        Добавь позже через Android Studio: res -> New -> Image Asset -> ic_launcher,
+        и тогда допиши android:icon="@mipmap/ic_launcher" и roundIcon.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:name=".FinanceApp"
+
+        <!-- Бэкап отключён: финансовые данные не покидают устройство. -->
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+
+        <!-- Отображаемое имя приложения (локализуется: ru / en). -->
+        android:label="@string/app_name"
+
+        <!-- Список поддерживаемых языков для per-app language (Android 13+). -->
+        android:localeConfig="@xml/locales_config"
+
+        <!-- Поддержка RTL-раскладок (арабский, иврит и т.п.). -->
+        android:supportsRtl="true"
+
+        <!-- Собственная тема на фреймворковой Material-теме без ActionBar. -->
+        android:theme="@style/Theme.FinanceApp"
+
+        <!-- Predictive back (Android 13+). На старых версиях игнорируется. -->
+        android:enableOnBackInvokedCallback="true">
+
+        <!--
+            MainActivity — единственная Activity, хост Compose-UI.
+            android:exported="true" — обязательно для LAUNCHER-activity (Android 12+).
+        -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+
+            <!-- MAIN + LAUNCHER — точка входа: иконка в лаунчере. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
