@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Строковые ресурсы, базовая локаль (ru). -->
+<resources>
+    <!-- Имя приложения -->
+    <string name="app_name">Финансы</string>
+
+    <!-- Заглушки -->
+    <string name="home_placeholder">Стартовый экран — этап 3</string>
+    <string name="screen_in_development">Раздел в разработке</string>
+
+    <!-- Вкладки нижней навигации -->
+    <string name="tab_home">Главная</string>
+    <string name="tab_reports">Отчёты</string>
+    <string name="tab_accounts">Счета</string>
+    <string name="tab_settings">Настройки</string>
+
+    <!-- Периоды -->
+    <string name="period_day">День</string>
+    <string name="period_week">Неделя</string>
+    <string name="period_month">Месяц</string>
+    <string name="period_year">Год</string>
+
+    <!-- Верхняя панель -->
+    <string name="label_balance">Баланс</string>
+    <string name="label_income_short">Доходы</string>
+    <string name="label_expense_short">Расходы</string>
+
+    <!-- Секции на главной -->
+    <string name="section_income">Доходы</string>
+    <string name="section_accounts">Счета</string>
+    <string name="section_expense">Расходы</string>
+
+    <!-- Плашка долгов -->
+    <string name="debts_summary_title">Долги</string>
+    <string name="debts_owed_to_me">Мне должны</string>
+    <string name="debts_i_owe">Я должен</string>
+
+    <!-- FAB на главной -->
+    <string name="home_fab_add">Добавить операцию</string>
+
+    <!-- Экран новой операции -->
+    <string name="transaction_new_title">Новая операция</string>
+    <string name="transaction_type_expense">Расход</string>
+    <string name="transaction_type_income">Доход</string>
+    <string name="transaction_type_transfer">Перевод</string>
+    <string name="transaction_label_amount">Сумма</string>
+    <string name="transaction_label_category">Категория</string>
+    <string name="transaction_label_account">Счёт</string>
+    <string name="transaction_label_to_account">Счёт получателя</string>
+    <string name="transaction_label_date">Дата</string>
+    <string name="transaction_label_note">Комментарий</string>
+    <string name="transaction_action_save">Сохранить</string>
+    <string name="transaction_action_cancel">Отмена</string>
+    <string name="transaction_action_close">Закрыть</string>
+    <string name="transaction_action_ok">ОК</string>
+    <string name="transaction_placeholder_amount">0</string>
+    <string name="transaction_placeholder_note">Необязательно</string>
+    <string name="transaction_not_selected">Не выбрано</string>
+</resources>
