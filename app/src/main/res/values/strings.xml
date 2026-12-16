@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Строковые ресурсы, базовая локаль (ru). -->
+<resources>
+    <string name="app_name">Финансы</string>
+    <string name="home_placeholder">Стартовый экран — этап 3</string>
+    <string name="screen_in_development">Раздел в разработке</string>
+
+    <string name="tab_home">Главная</string>
+    <string name="tab_reports">Отчёты</string>
+    <string name="tab_accounts">Счета</string>
+    <string name="tab_settings">Настройки</string>
+
+    <string name="period_day">День</string>
+    <string name="period_week">Неделя</string>
+    <string name="period_month">Месяц</string>
+    <string name="period_year">Год</string>
+
+    <string name="label_balance">Баланс</string>
+    <string name="label_income_short">Доходы</string>
+    <string name="label_expense_short">Расходы</string>
+
+    <string name="section_income">Доходы</string>
+    <string name="section_accounts">Счета</string>
+    <string name="section_expense">Расходы</string>
+
+    <string name="debts_summary_title">Долги</string>
+    <string name="debts_owed_to_me">Мне должны</string>
+    <string name="debts_i_owe">Я должен</string>
+
+    <string name="home_fab_add">Добавить операцию</string>
+    <string name="menu_open">Открыть меню</string>
+
+    <string name="transaction_new_title">Новая операция</string>
+    <string name="transaction_type_expense">Расход</string>
+    <string name="transaction_type_income">Доход</string>
+    <string name="transaction_type_transfer">Перевод</string>
+    <string name="transaction_label_amount">Сумма</string>
+    <string name="transaction_label_category">Категория</string>
+    <string name="transaction_label_subcategory">Подкатегория</string>
+    <string name="transaction_label_account">Счёт</string>
+    <string name="transaction_label_to_account">Счёт получателя</string>
+    <string name="transaction_label_date">Дата</string>
+    <string name="transaction_label_note">Комментарий</string>
+    <string name="transaction_action_save">Сохранить</string>
+    <string name="transaction_action_cancel">Отмена</string>
+    <string name="transaction_action_close">Закрыть</string>
+    <string name="transaction_action_ok">ОК</string>
+    <string name="transaction_placeholder_amount">0</string>
+    <string name="transaction_placeholder_note">Необязательно</string>
+    <string name="transaction_not_selected">Не выбрано</string>
+    <string name="subcategory_not_selected">Без подкатегории</string>
+
+    <string name="accounts_screen_title">Счета</string>
+    <string name="accounts_add">Добавить счёт</string>
+    <string name="accounts_empty">Нет счетов. Нажмите «+», чтобы добавить.</string>
+
+    <string name="account_new_title">Новый счёт</string>
+    <string name="account_edit_title">Редактировать счёт</string>
+    <string name="account_label_name">Название</string>
+    <string name="account_label_initial_balance">Начальный баланс</string>
+    <string name="account_label_icon">Иконка</string>
+    <string name="account_label_color">Цвет</string>
+    <string name="account_action_save">Сохранить</string>
+    <string name="account_action_delete">Удалить</string>
+    <string name="account_delete_confirm_title">Удалить счёт?</string>
+    <string name="account_delete_confirm_text">Счёт «%1$s» будет удалён. Продолжить?</string>
+    <string name="account_delete_error_has_transactions">Нельзя удалить: по счёту есть операции</string>
+
+    <!-- Категории -->
+    <string name="categories_screen_title">Категории</string>
+    <string name="categories_add">Добавить категорию</string>
+    <string name="categories_empty">Нет категорий. Нажмите «+», чтобы добавить.</string>
+
+    <string name="category_new_title">Новая категория</string>
+    <string name="category_edit_title">Редактировать категорию</string>
+    <string name="category_label_name">Название</string>
+    <string name="category_label_parent">Родительская категория</string>
+    <string name="category_label_icon">Иконка</string>
+    <string name="category_label_color">Цвет</string>
+    <string name="category_parent_none">Без родителя</string>
+    <string name="category_action_save">Сохранить</string>
+    <string name="category_action_delete">Удалить</string>
+    <string name="category_delete_confirm_title">Удалить категорию?</string>
+    <string name="category_delete_confirm_text">Категория «%1$s» будет удалена. Продолжить?</string>
+    <string name="category_delete_blocked_title">Удаление невозможно</string>
+    <string name="category_delete_error_has_transactions">По категории есть операции. Удалить нельзя.</string>
+    <string name="category_delete_error_has_children">Есть подкатегории. Сначала удалите их.</string>
+</resources>
