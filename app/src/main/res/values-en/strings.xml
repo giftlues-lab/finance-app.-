@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Английская локализация. -->
+<resources>
+    <string name="app_name">Finance</string>
+    <string name="home_placeholder">Home screen - stage 3</string>
+    <string name="screen_in_development">Feature under development</string>
+
+    <string name="tab_home">Home</string>
+    <string name="tab_reports">Reports</string>
+    <string name="tab_accounts">Accounts</string>
+    <string name="tab_settings">Settings</string>
+
+    <string name="period_day">Day</string>
+    <string name="period_week">Week</string>
+    <string name="period_month">Month</string>
+    <string name="period_year">Year</string>
+
+    <string name="label_balance">Balance</string>
+    <string name="label_income_short">Income</string>
+    <string name="label_expense_short">Expenses</string>
+
+    <string name="section_income">Income</string>
+    <string name="section_accounts">Accounts</string>
+    <string name="section_expense">Expenses</string>
+
+    <string name="debts_summary_title">Debts</string>
+    <string name="debts_owed_to_me">Owed to me</string>
+    <string name="debts_i_owe">I owe</string>
+
+    <string name="home_fab_add">Add operation</string>
+    <string name="menu_open">Open menu</string>
+
+    <string name="transaction_new_title">New operation</string>
+    <string name="transaction_type_expense">Expense</string>
+    <string name="transaction_type_income">Income</string>
+    <string name="transaction_type_transfer">Transfer</string>
+    <string name="transaction_label_amount">Amount</string>
+    <string name="transaction_label_category">Category</string>
+    <string name="transaction_label_subcategory">Subcategory</string>
+    <string name="transaction_label_account">Account</string>
+    <string name="transaction_label_to_account">To account</string>
+    <string name="transaction_label_date">Date</string>
+    <string name="transaction_label_note">Note</string>
+    <string name="transaction_action_save">Save</string>
+    <string name="transaction_action_cancel">Cancel</string>
+    <string name="transaction_action_close">Close</string>
+    <string name="transaction_action_ok">OK</string>
+    <string name="transaction_placeholder_amount">0</string>
+    <string name="transaction_placeholder_note">Optional</string>
+    <string name="transaction_not_selected">Not selected</string>
+    <string name="subcategory_not_selected">No subcategory</string>
+
+    <string name
