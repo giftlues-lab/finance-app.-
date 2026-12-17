@@ -125,4 +125,7 @@
     <string name="debt_repay_label_note">Заметка</string>
     <string name="debt_repay_action_all">Вернуть всё</string>
     <string name="debt_repay_action_all_receive">Получено всё</string>
+<string name="debt_label_account">Счёт</string>
+<string name="debt_repay_label_account">Счёт</string>
+<string name="debt_account_format">Счёт: %1$s</string>
 </resources>
