@@ -1,5 +1,6 @@
 // CategoryEditDialog — модальный диалог создания/редактирования категории.
-// Поля: название, родитель (для 2-го уровня), иконка (сетка 30), цвет (палитра 12).
+// Исправлено: сетка иконок 5 колонок + собственная вертикальная прокрутка (heightIn + verticalScroll),
+// чтобы 6-й столбец не обрезался справа.
 
 package com.acetools.finance.ui.categories
 
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -81,7 +81,6 @@ fun CategoryEditDialog(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    // Закрытие после сохранения/удаления
     LaunchedEffect(state.saved, state.deleted) {
         if (state.saved || state.deleted) {
             viewModel.dismiss()
@@ -108,7 +107,7 @@ fun CategoryEditDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 480.dp)
+                    .heightIn(max = 520.dp)
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -121,8 +120,7 @@ fun CategoryEditDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                // Родитель (только для корневых есть выбор «Без родителя»;
-                // при создании/редактировании подкатегории и родителя — тоже доступно)
+                // Родитель
                 if (!state.hasTransactions) {
                     ParentSelector(
                         selectedId = state.parentId,
@@ -131,7 +129,7 @@ fun CategoryEditDialog(
                     )
                 }
 
-                // Иконка (сетка)
+                // Иконка (сетка 5 колонок с собственной прокруткой)
                 Text(
                     text = stringResource(R.string.category_label_icon),
                     style = MaterialTheme.typography.labelMedium,
@@ -153,7 +151,7 @@ fun CategoryEditDialog(
                     onSelect = viewModel::onColorChange
                 )
 
-                // Кнопка «Удалить» (только в режиме редактирования)
+                // Кнопка «Удалить»
                 if (state.isEdit) {
                     OutlinedButton(
                         onClick = viewModel::requestDelete,
@@ -209,7 +207,7 @@ fun CategoryEditDialog(
         )
     }
 
-    // Ошибка удаления (есть операции или подкатегории)
+    // Ошибка удаления
     if (state.deleteBlocked) {
         val msgRes = when {
             state.hasChildren -> R.string.category_delete_error_has_children
@@ -229,7 +227,7 @@ fun CategoryEditDialog(
     }
 }
 
-// Выпадающий список родительских категорий (с «Без родителя»)
+// Выпадающий список родительских категорий
 @Composable
 private fun ParentSelector(
     selectedId: Long?,
@@ -276,14 +274,21 @@ private fun ParentSelector(
     }
 }
 
-// Сетка иконок 6×5
+// Сетка иконок 5×6 с собственной вертикальной прокруткой
 @Composable
 private fun IconGrid(
     selected: String,
     onSelect: (String) -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        CATEGORY_ICONS.chunked(6).forEach { row ->
+    val scrollState = rememberScrollState()
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = 200.dp) // ~4 ряда видно, остальное прокручивается
+            .verticalScroll(scrollState),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        CATEGORY_ICONS.chunked(5).forEach { row ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -313,8 +318,8 @@ private fun IconGrid(
                         )
                     }
                 }
-                // Добиваем пустые ячейки, чтобы сетка не «прыгала»
-                repeat(6 - row.size) { Spacer(Modifier.size(44.dp)) }
+                // Добиваем пустые ячейки до 5, чтобы сетка не «прыгала»
+                repeat(5 - row.size) { Spacer(Modifier.size(44.dp)) }
             }
         }
     }
