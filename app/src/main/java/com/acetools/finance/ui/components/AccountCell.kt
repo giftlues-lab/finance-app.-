@@ -1,12 +1,13 @@
-// AccountCell — ячейка счёта.
-// Этап 10: добавлены isHovered (подсветка цели при drag)
-// и isDragSource (приглушение счёта, с которого тянется монетка).
+// AccountCell — ячейка счёта в сетке.
+// Этап 10: добавлен long-press → drag. Ячейка сообщает свой root-позишн
+// в callback, чтобы HomeScreen мог конвертировать координаты указателя.
 
 package com.acetools.finance.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,11 +17,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -33,12 +41,19 @@ fun AccountCell(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     isHovered: Boolean = false,
-    isDragSource: Boolean = false
+    isDragSource: Boolean = false,
+    onDragStart: (Offset) -> Unit = {},
+    onDrag: (Offset) -> Unit = {},
+    onDragEnd: () -> Unit = {},
+    onDragCancel: () -> Unit = {}
 ) {
     val scale by animateFloatAsState(
         targetValue = if (isHovered) 1.1f else 1f,
         label = "accountScale"
     )
+
+    // Root-позиция ячейки — для конвертации координат указателя (change.position → root)
+    var cellRootPos by remember { mutableStateOf(Offset.Zero) }
 
     Column(
         modifier = modifier
@@ -47,6 +62,22 @@ fun AccountCell(
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
+            }
+            .onGloballyPositioned { coords ->
+                cellRootPos = coords.positionInRoot()
+            }
+            .pointerInput(account.account.id) {
+                detectDragGesturesAfterLongPress(
+                    onDragStart = { offset ->
+                        onDragStart(cellRootPos + offset)
+                    },
+                    onDrag = { change, _ ->
+                        change.consume()
+                        onDrag(cellRootPos + change.position)
+                    },
+                    onDragEnd = { onDragEnd() },
+                    onDragCancel = { onDragCancel() }
+                )
             }
             .clickable(onClick = onClick)
             .padding(vertical = 8.dp),
