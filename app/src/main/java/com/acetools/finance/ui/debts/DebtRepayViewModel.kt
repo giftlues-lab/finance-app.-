@@ -1,17 +1,19 @@
 // DebtRepayViewModel — ViewModel диалога погашения долга.
-// Сумма по умолчанию = остаток. Кнопка «Вернуть всё» ставит сумму = остаток.
+// Этап 9.5: добавлен выбор счёта (по умолчанию — счёт долга).
 
 package com.acetools.finance.ui.debts
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acetools.finance.data.local.entity.DebtPaymentEntity
+import com.acetools.finance.data.repository.AccountRepository
 import com.acetools.finance.data.repository.DebtRepository
 import com.acetools.finance.ui.components.MoneyParser
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -19,7 +21,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class DebtRepayViewModel @Inject constructor(
-    private val debtRepository: DebtRepository
+    private val debtRepository: DebtRepository,
+    private val accountRepository: AccountRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(DebtRepayUiState())
@@ -30,6 +33,7 @@ class DebtRepayViewModel @Inject constructor(
             val debt = debtRepository.getById(debtId) ?: return@launch
             val totalPaid = debtRepository.getTotalPaid(debtId)
             val remaining = (debt.initialAmount - totalPaid).coerceAtLeast(0L)
+            val accounts = accountRepository.observeActiveAccounts().first()
             _state.value = DebtRepayUiState(
                 visible = true,
                 debtId = debtId,
@@ -39,7 +43,9 @@ class DebtRepayViewModel @Inject constructor(
                 remainingMinor = remaining,
                 amountText = MoneyParser.fromMinor(remaining),
                 paidAtEpochDay = LocalDate.now().toEpochDay(),
-                canSave = remaining > 0
+                accountId = debt.accountId,
+                accounts = accounts,
+                canSave = remaining > 0 && debt.accountId != null
             )
         }
     }
@@ -47,6 +53,11 @@ class DebtRepayViewModel @Inject constructor(
     fun onAmountChange(text: String) {
         val filtered = text.filter { it.isDigit() || it == '.' || it == ',' }
         _state.update { it.copy(amountText = filtered) }
+        recomputeCanSave()
+    }
+
+    fun onAccountSelected(id: Long) {
+        _state.update { it.copy(accountId = id) }
         recomputeCanSave()
     }
 
@@ -69,7 +80,7 @@ class DebtRepayViewModel @Inject constructor(
 
     private fun validate(s: DebtRepayUiState): Boolean {
         val amount = MoneyParser.toMinor(s.amountText) ?: return false
-        return amount > 0 && amount <= s.remainingMinor
+        return amount > 0 && amount <= s.remainingMinor && s.accountId != null
     }
 
     fun dismiss() { _state.value = DebtRepayUiState() }
@@ -78,6 +89,7 @@ class DebtRepayViewModel @Inject constructor(
         val s = _state.value
         val amount = MoneyParser.toMinor(s.amountText) ?: return
         val id = s.debtId ?: return
+        val accountId = s.accountId ?: return
         if (amount <= 0 || amount > s.remainingMinor) return
 
         viewModelScope.launch {
@@ -88,7 +100,8 @@ class DebtRepayViewModel @Inject constructor(
                     debtId = id,
                     amount = amount,
                     paidAt = s.paidAtEpochDay,
-                    note = s.note.trim().ifEmpty { null }
+                    note = s.note.trim().ifEmpty { null },
+                    accountId = accountId
                 )
             )
             _state.update { it.copy(saved = true) }
