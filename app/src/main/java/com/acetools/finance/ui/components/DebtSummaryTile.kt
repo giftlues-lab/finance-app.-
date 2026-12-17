@@ -1,10 +1,9 @@
 // DebtSummaryTile — плашка долгов на главном экране.
-// Показывает: "Мне должны X ₽ · Я должен Y ₽".
-// Если долгов нет (все суммы 0) — плашка не отображается.
-// На этапе 9 добавим навигацию на экран долгов при тапе.
+// Этап 9: кликабельна, тап ведёт на экран долгов.
 
 package com.acetools.finance.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,6 +28,7 @@ import com.acetools.finance.R
 fun DebtSummaryTile(
     owedToMeMinor: Long,
     iOweMinor: Long,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     // Если долгов нет — не показываем
@@ -37,7 +37,8 @@ fun DebtSummaryTile(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         )
