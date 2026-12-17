@@ -1,5 +1,4 @@
-// Converters.kt — TypeConverter'ы Room для enum-полей.
-// Room не умеет хранить enum напрямую — конвертируем в String (имя константы).
+// Converters.kt — TypeConverter для enum-полей Room.
 
 package com.acetools.finance.data.local
 
@@ -9,22 +8,10 @@ import com.acetools.finance.data.local.entity.DebtType
 import com.acetools.finance.data.local.entity.TransactionType
 
 class Converters {
-
-    @TypeConverter
-    fun fromTransactionType(value: TransactionType): String = value.name
-
-    @TypeConverter
-    fun toTransactionType(value: String): TransactionType = TransactionType.valueOf(value)
-
-    @TypeConverter
-    fun fromCategoryType(value: CategoryType): String = value.name
-
-    @TypeConverter
-    fun toCategoryType(value: String): CategoryType = CategoryType.valueOf(value)
-
-    @TypeConverter
-    fun fromDebtType(value: DebtType): String = value.name
-
-    @TypeConverter
-    fun toDebtType(value: String): DebtType = DebtType.valueOf(value)
+    @TypeConverter fun fromTransactionType(v: TransactionType): String = v.name
+    @TypeConverter fun toTransactionType(v: String): TransactionType = TransactionType.valueOf(v)
+    @TypeConverter fun fromCategoryType(v: CategoryType): String = v.name
+    @TypeConverter fun toCategoryType(v: String): CategoryType = CategoryType.valueOf(v)
+    @TypeConverter fun fromDebtType(v: DebtType): String = v.name
+    @TypeConverter fun toDebtType(v: String): DebtType = DebtType.valueOf(v)
 }
