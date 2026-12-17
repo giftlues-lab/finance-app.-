@@ -1,5 +1,3 @@
-// TransactionEntity — таблица операций.
-
 package com.acetools.finance.data.local.entity
 
 import androidx.room.Entity
@@ -27,13 +25,21 @@ import androidx.room.PrimaryKey
             parentColumns = ["id"],
             childColumns = ["toAccountId"],
             onDelete = ForeignKey.SET_NULL
+        ),
+        // Этап 9.5: FK на долг — при удалении долга его транзакции удаляются каскадно
+        ForeignKey(
+            entity = DebtEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["debtId"],
+            onDelete = ForeignKey.CASCADE
         )
     ],
     indices = [
         Index(value = ["accountId"]),
         Index(value = ["categoryId"]),
         Index(value = ["toAccountId"]),
-        Index(value = ["date"])
+        Index(value = ["date"]),
+        Index(value = ["debtId"])
     ]
 )
 data class TransactionEntity(
@@ -46,5 +52,17 @@ data class TransactionEntity(
     val toAccountId: Long? = null,
     val date: Long,
     val note: String? = null,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+
+    // Этап 9.5: участие в отчётах (доходы/расходы).
+    // true  — обычная операция (учитывается в «Доходы/Расходы» и отчётах);
+    // false — долговая операция (влияет на баланс счёта, но не на отчёты).
+    val affectsReports: Boolean = true,
+
+    // Ссылка на долг (только для долговых операций). При удалении долга — CASCADE.
+    val debtId: Long? = null,
+
+    // true — транзакция СОЗДАНИЯ долга (одна на долг);
+    // false — транзакция ПОГАШЕНИЯ (их может быть много).
+    val isDebtCreation: Boolean = false
 )
