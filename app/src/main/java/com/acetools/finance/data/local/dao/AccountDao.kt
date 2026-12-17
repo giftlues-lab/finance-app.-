@@ -1,5 +1,4 @@
-// AccountDao — DAO для таблицы accounts.
-// Этап 7: добавлен метод countTransactionsForAccount для проверки перед удалением.
+// AccountDao — DAO счетов.
 
 package com.acetools.finance.data.local.dao
 
@@ -15,7 +14,6 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface AccountDao {
-
     @Query("SELECT * FROM accounts ORDER BY sortOrder ASC, id ASC")
     fun observeAll(): Flow<List<AccountEntity>>
 
@@ -44,17 +42,13 @@ interface AccountDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(account: AccountEntity): Long
 
-    @Update
-    suspend fun update(account: AccountEntity)
+    @Update suspend fun update(account: AccountEntity)
 
-    @Delete
-    suspend fun delete(account: AccountEntity)
+    @Delete suspend fun delete(account: AccountEntity)
 
     @Query("DELETE FROM accounts WHERE id = :id")
     suspend fun deleteById(id: Long)
 
-    // Количество операций, связанных со счётом (как источник или получатель перевода).
-    // Используется перед удалением: если > 0 — запрещаем удаление.
     @Query("SELECT COUNT(*) FROM transactions WHERE accountId = :accountId OR toAccountId = :accountId")
     suspend fun countTransactionsForAccount(accountId: Long): Int
 }
