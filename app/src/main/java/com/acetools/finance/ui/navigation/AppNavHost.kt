@@ -1,6 +1,5 @@
 // AppNavHost — корневой навигационный хост.
-// Этап 8: ModalNavigationDrawer (гамбургер-меню) + маршрут CATEGORIES.
-// Исправлено: добавлен импорт androidx.compose.ui.unit.dp.
+// Этап 9: добавлен пункт «Долги» в гамбургер-меню и маршрут DEBTS.
 
 package com.acetools.finance.ui.navigation
 
@@ -8,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.Category
+import androidx.compose.material.icons.rounded.Handshake
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.PieChart
 import androidx.compose.material.icons.rounded.Settings
@@ -36,6 +36,7 @@ import com.acetools.finance.R
 import com.acetools.finance.ui.accounts.AccountEditScreen
 import com.acetools.finance.ui.accounts.AccountsScreen
 import com.acetools.finance.ui.categories.CategoriesScreen
+import com.acetools.finance.ui.debts.DebtsScreen
 import com.acetools.finance.ui.home.HomeScreen
 import com.acetools.finance.ui.reports.ReportsScreen
 import com.acetools.finance.ui.settings.SettingsScreen
@@ -61,6 +62,7 @@ fun AppNavHost() {
         DrawerItem(Routes.REPORTS, Icons.Rounded.PieChart, R.string.tab_reports),
         DrawerItem(Routes.ACCOUNTS, Icons.Rounded.AccountBalanceWallet, R.string.tab_accounts),
         DrawerItem(Routes.CATEGORIES, Icons.Rounded.Category, R.string.categories_screen_title),
+        DrawerItem(Routes.DEBTS, Icons.Rounded.Handshake, R.string.debts_screen_title),
         DrawerItem(Routes.SETTINGS, Icons.Rounded.Settings, R.string.tab_settings)
     )
 
@@ -117,7 +119,8 @@ fun AppNavHost() {
                         onMenuClick = { scope.launch { drawerState.open() } },
                         onAddClick = { navController.navigate(Routes.TRANSACTION_NEW) },
                         onAddAccountClick = { navController.navigate(Routes.accountEditRoute()) },
-                        onAccountClick = { id -> navController.navigate(Routes.accountEditRoute(id)) }
+                        onAccountClick = { id -> navController.navigate(Routes.accountEditRoute(id)) },
+                        onDebtsClick = { navController.navigate(Routes.DEBTS) }
                     )
                 }
                 composable(Routes.REPORTS) { ReportsScreen() }
@@ -139,6 +142,9 @@ fun AppNavHost() {
                 }
                 composable(Routes.CATEGORIES) {
                     CategoriesScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Routes.DEBTS) {
+                    DebtsScreen(onBack = { navController.popBackStack() })
                 }
             }
         }
