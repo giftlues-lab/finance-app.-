@@ -1,7 +1,5 @@
 // DebtsScreen — экран долгов.
-// TopAppBar с «+» (создать), фильтр Все/Мне должны/Я должен, две сводные карточки,
-// список активных + закрытых долгов.
-// Тап по строке → диалог редактирования; тап по кнопке «Вернуть/Получено» → диалог погашения.
+// Этап 9.5: в строке долга отображается имя счёта (мелко, под контрагентом).
 
 package com.acetools.finance.ui.debts
 
@@ -52,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.acetools.finance.R
+import com.acetools.finance.data.local.entity.AccountEntity
 import com.acetools.finance.data.local.entity.DebtType
 import com.acetools.finance.data.local.model.DebtWithRemaining
 import com.acetools.finance.ui.components.MoneyFormatter
@@ -90,14 +89,12 @@ fun DebtsScreen(
             windowInsets = WindowInsets(0)
         )
 
-        // Фильтр
         DebtFilterSwitcher(
             selected = state.filter,
             onSelect = viewModel::setFilter,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
         )
 
-        // Сводные карточки
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -118,7 +115,6 @@ fun DebtsScreen(
             )
         }
 
-        // Список
         if (state.activeDebts.isEmpty() && state.closedDebts.isEmpty()) {
             Box(
                 modifier = Modifier.fillMaxSize(),
@@ -142,6 +138,7 @@ fun DebtsScreen(
                     DebtRow(
                         item = item,
                         closed = false,
+                        account = item.debt.accountId?.let { state.accountsById[it] },
                         onEditClick = { editViewModel.openForEdit(item.debt.id) },
                         onRepayClick = { repayViewModel.openForRepay(item.debt.id) }
                     )
@@ -162,6 +159,7 @@ fun DebtsScreen(
                         DebtRow(
                             item = item,
                             closed = true,
+                            account = item.debt.accountId?.let { state.accountsById[it] },
                             onEditClick = { editViewModel.openForEdit(item.debt.id) },
                             onRepayClick = { /* закрытые не погашаются */ }
                         )
@@ -171,7 +169,6 @@ fun DebtsScreen(
         }
     }
 
-    // Диалоги
     DebtEditDialog(onDismiss = { })
     DebtRepayDialog(onDismiss = { })
 }
@@ -238,6 +235,7 @@ private fun DebtTotalCard(
 private fun DebtRow(
     item: DebtWithRemaining,
     closed: Boolean,
+    account: AccountEntity?,
     onEditClick: () -> Unit,
     onRepayClick: () -> Unit
 ) {
@@ -266,7 +264,6 @@ private fun DebtRow(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Иконка типа (стрелка вверх — я должен, вниз — мне должны)
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = if (isIOwe) MaterialTheme.colorScheme.errorContainer
@@ -304,6 +301,14 @@ private fun DebtRow(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    // Этап 9.5: имя счёта (если задан)
+                    if (account != null) {
+                        Text(
+                            text = stringResource(R.string.debt_account_format, account.name),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
                 if (closed) {
                     Surface(
@@ -328,7 +333,6 @@ private fun DebtRow(
                 }
             }
 
-            // Прогресс-бар — если есть погашения
             if (hasPayments && !closed) {
                 Spacer(Modifier.size(8.dp))
                 LinearProgressIndicator(
@@ -339,7 +343,6 @@ private fun DebtRow(
                 )
             }
 
-            // Срок (если задан)
             if (debt.dueDate != null) {
                 Text(
                     text = stringResource(
