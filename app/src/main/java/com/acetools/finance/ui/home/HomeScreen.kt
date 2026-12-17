@@ -1,9 +1,5 @@
 // HomeScreen — главный экран.
-// Этап 8:
-//   • гамбургер-иконка слева в TopAppBar (открывает меню);
-//   • «+» в секциях «Доходы» и «Расходы» (создание категории);
-//   • тап по категории → редактирование;
-//   • секции «Доходы» и «Расходы» показывают кнопку «+» даже если пусты.
+// Этап 9: в HomeScreen добавлен onDebtsClick → передаётся в DebtSummaryTile.
 
 package com.acetools.finance.ui.home
 
@@ -57,6 +53,7 @@ fun HomeScreen(
     onAddClick: () -> Unit,
     onAddAccountClick: () -> Unit,
     onAccountClick: (Long) -> Unit,
+    onDebtsClick: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
     categoryEditViewModel: CategoryEditViewModel = hiltViewModel()
 ) {
@@ -129,7 +126,8 @@ fun HomeScreen(
                         item(span = { GridItemSpan(maxLineSpan) }) {
                             DebtSummaryTile(
                                 owedToMeMinor = state.owedToMeMinor,
-                                iOweMinor = state.iOweMinor
+                                iOweMinor = state.iOweMinor,
+                                onClick = onDebtsClick
                             )
                         }
 
@@ -200,6 +198,5 @@ fun HomeScreen(
         }
     }
 
-    // Модальный диалог редактирования/создания категории
-    CategoryEditDialog(onDismiss = { /* ViewModel сам сбросит visible */ })
+    CategoryEditDialog(onDismiss = { })
 }
