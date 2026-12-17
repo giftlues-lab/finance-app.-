@@ -1,11 +1,12 @@
 // DebtsViewModel — ViewModel экрана долгов.
-// Комбинирует фильтр и общий поток долгов из репозитория.
+// Этап 9.5: добавлен поток счетов — для отображения имени счёта в строке долга.
 
 package com.acetools.finance.ui.debts
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acetools.finance.data.local.entity.DebtType
+import com.acetools.finance.data.repository.AccountRepository
 import com.acetools.finance.data.repository.DebtRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,15 +18,17 @@ import javax.inject.Inject
 
 @HiltViewModel
 class DebtsViewModel @Inject constructor(
-    debtRepository: DebtRepository
+    debtRepository: DebtRepository,
+    accountRepository: AccountRepository
 ) : ViewModel() {
 
     private val filter = MutableStateFlow(DebtFilter.ALL)
 
     val uiState: StateFlow<DebtsUiState> = combine(
         filter,
-        debtRepository.observeAllWithRemaining()
-    ) { f, debts ->
+        debtRepository.observeAllWithRemaining(),
+        accountRepository.observeAllAccounts()
+    ) { f, debts, accounts ->
         val active = debts.filter { !it.debt.isClosed }
         val owedToMeTotal = active.filter { it.debt.type == DebtType.OWED_TO_ME }.sumOf { it.remainingAmount }
         val iOweTotal = active.filter { it.debt.type == DebtType.I_OWE }.sumOf { it.remainingAmount }
@@ -41,7 +44,8 @@ class DebtsViewModel @Inject constructor(
             owedToMeTotal = owedToMeTotal,
             iOweTotal = iOweTotal,
             activeDebts = filtered.filter { !it.debt.isClosed },
-            closedDebts = filtered.filter { it.debt.isClosed }
+            closedDebts = filtered.filter { it.debt.isClosed },
+            accountsById = accounts.associateBy { it.id }
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, DebtsUiState())
 
