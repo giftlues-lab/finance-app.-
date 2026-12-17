@@ -1,5 +1,5 @@
 // Routes — централизованные маршруты.
-// Этап 8: добавлен маршрут CATEGORIES (через гамбургер-меню).
+// Этап 9: добавлен маршрут DEBTS.
 
 package com.acetools.finance.ui.navigation
 
@@ -10,9 +10,8 @@ object Routes {
     const val SETTINGS = "settings"
     const val TRANSACTION_NEW = "transaction_new"
     const val ACCOUNT_EDIT = "account_edit/{id}"
-
-    // Управление категориями (доступно из гамбургер-меню на главной)
     const val CATEGORIES = "categories"
+    const val DEBTS = "debts"
 
     fun accountEditRoute(id: Long = -1L): String = "account_edit/$id"
 }
