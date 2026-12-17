@@ -1,6 +1,7 @@
 // CategoryEditDialog — модальный диалог создания/редактирования категории.
-// Исправлено: сетка иконок 5 колонок + собственная вертикальная прокрутка (heightIn + verticalScroll),
-// чтобы 6-й столбец не обрезался справа.
+// Исправлено: вместо AlertDialog используется кастомный Dialog с usePlatformDefaultWidth = false,
+// Surface и прокручиваемым Column. Сетка иконок — 5 колонок по 40.dp, цвета — 6 колонок по 32.dp.
+// Это исключает обрезание справа и снизу на любых экранах.
 
 package com.acetools.finance.ui.categories
 
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -29,6 +32,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -43,6 +47,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.acetools.finance.R
@@ -90,98 +96,126 @@ fun CategoryEditDialog(
 
     if (!state.visible) return
 
-    AlertDialog(
+    // Кастомный Dialog на всю ширину экрана (с отступами) + Surface
+    Dialog(
         onDismissRequest = {
             viewModel.dismiss()
             onDismiss()
         },
-        title = {
-            Text(
-                stringResource(
-                    if (state.isEdit) R.string.category_edit_title
-                    else R.string.category_new_title
-                )
-            )
-        },
-        text = {
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false
+        )
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+                .heightIn(max = 600.dp),
+            shape = MaterialTheme.shapes.large,
+            tonalElevation = 6.dp
+        ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 520.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                    .padding(20.dp)
             ) {
-                // Название
-                OutlinedTextField(
-                    value = state.name,
-                    onValueChange = viewModel::onNameChange,
-                    label = { Text(stringResource(R.string.category_label_name)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                // Заголовок
+                Text(
+                    text = stringResource(
+                        if (state.isEdit) R.string.category_edit_title
+                        else R.string.category_new_title
+                    ),
+                    style = MaterialTheme.typography.titleLarge
                 )
 
-                // Родитель
-                if (!state.hasTransactions) {
-                    ParentSelector(
-                        selectedId = state.parentId,
-                        parents = state.availableParents,
-                        onSelect = viewModel::onParentChange
+                Spacer(Modifier.height(12.dp))
+
+                // Прокручиваемое тело формы
+                Column(
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    // Название
+                    OutlinedTextField(
+                        value = state.name,
+                        onValueChange = viewModel::onNameChange,
+                        label = { Text(stringResource(R.string.category_label_name)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
                     )
+
+                    // Родитель
+                    if (!state.hasTransactions) {
+                        ParentSelector(
+                            selectedId = state.parentId,
+                            parents = state.availableParents,
+                            onSelect = viewModel::onParentChange
+                        )
+                    }
+
+                    // Иконка
+                    Text(
+                        text = stringResource(R.string.category_label_icon),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    IconGrid(
+                        selected = state.icon,
+                        onSelect = viewModel::onIconChange
+                    )
+
+                    // Цвет
+                    Text(
+                        text = stringResource(R.string.category_label_color),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    ColorPalette(
+                        selected = state.color,
+                        onSelect = viewModel::onColorChange
+                    )
+
+                    // Удалить (только при редактировании)
+                    if (state.isEdit) {
+                        OutlinedButton(
+                            onClick = viewModel::requestDelete,
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = MaterialTheme.colorScheme.error
+                            )
+                        ) {
+                            Text(stringResource(R.string.category_action_delete))
+                        }
+                    }
                 }
 
-                // Иконка (сетка 5 колонок с собственной прокруткой)
-                Text(
-                    text = stringResource(R.string.category_label_icon),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                IconGrid(
-                    selected = state.icon,
-                    onSelect = viewModel::onIconChange
-                )
+                Spacer(Modifier.height(16.dp))
 
-                // Цвет
-                Text(
-                    text = stringResource(R.string.category_label_color),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                ColorPalette(
-                    selected = state.color,
-                    onSelect = viewModel::onColorChange
-                )
-
-                // Кнопка «Удалить»
-                if (state.isEdit) {
-                    OutlinedButton(
-                        onClick = viewModel::requestDelete,
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.error
-                        )
+                // Кнопки внизу
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(onClick = {
+                        viewModel.dismiss()
+                        onDismiss()
+                    }) {
+                        Text(stringResource(R.string.transaction_action_cancel))
+                    }
+                    Spacer(Modifier.size(8.dp))
+                    Button(
+                        onClick = viewModel::save,
+                        enabled = state.canSave
                     ) {
-                        Text(stringResource(R.string.category_action_delete))
+                        Text(stringResource(R.string.category_action_save))
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = viewModel::save,
-                enabled = state.canSave
-            ) {
-                Text(stringResource(R.string.category_action_save))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = {
-                viewModel.dismiss()
-                onDismiss()
-            }) {
-                Text(stringResource(R.string.transaction_action_cancel))
-            }
         }
-    )
+    }
 
     // Подтверждение удаления
     if (state.showDeleteConfirm) {
@@ -274,20 +308,13 @@ private fun ParentSelector(
     }
 }
 
-// Сетка иконок 5×6 с собственной вертикальной прокруткой
+// Сетка иконок: 5 колонок по 40.dp
 @Composable
 private fun IconGrid(
     selected: String,
     onSelect: (String) -> Unit
 ) {
-    val scrollState = rememberScrollState()
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(max = 200.dp) // ~4 ряда видно, остальное прокручивается
-            .verticalScroll(scrollState),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         CATEGORY_ICONS.chunked(5).forEach { row ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -297,7 +324,7 @@ private fun IconGrid(
                     val isSel = key == selected
                     Box(
                         modifier = Modifier
-                            .size(44.dp)
+                            .size(40.dp)
                             .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.surfaceVariant)
                             .then(
@@ -318,14 +345,13 @@ private fun IconGrid(
                         )
                     }
                 }
-                // Добиваем пустые ячейки до 5, чтобы сетка не «прыгала»
-                repeat(5 - row.size) { Spacer(Modifier.size(44.dp)) }
+                repeat(5 - row.size) { Spacer(Modifier.size(40.dp)) }
             }
         }
     }
 }
 
-// Палитра цветов 6×2
+// Палитра цветов: 6 колонок по 32.dp
 @Composable
 private fun ColorPalette(
     selected: Long,
@@ -341,12 +367,12 @@ private fun ColorPalette(
                     val isSel = colorValue == selected
                     Box(
                         modifier = Modifier
-                            .size(36.dp)
+                            .size(32.dp)
                             .clip(CircleShape)
                             .background(Color(colorValue))
                             .then(
                                 if (isSel) Modifier.border(
-                                    width = 3.dp,
+                                    width = 2.dp,
                                     color = MaterialTheme.colorScheme.primary,
                                     shape = CircleShape
                                 ) else Modifier
@@ -363,7 +389,7 @@ private fun ColorPalette(
                         }
                     }
                 }
-                repeat(6 - row.size) { Spacer(Modifier.size(36.dp)) }
+                repeat(6 - row.size) { Spacer(Modifier.size(32.dp)) }
             }
         }
     }
