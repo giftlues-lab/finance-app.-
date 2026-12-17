@@ -1,7 +1,6 @@
 // AppNavHost — корневой навигационный хост.
-// Этап 8: добавлен ModalNavigationDrawer (гамбургер-меню) с пунктами:
-// Главная, Отчёты, Счета, Категории, Настройки.
-// Маршрут CATEGORIES добавлен в NavHost.
+// Этап 8: ModalNavigationDrawer (гамбургер-меню) + маршрут CATEGORIES.
+// Исправлено: добавлен импорт androidx.compose.ui.unit.dp.
 
 package com.acetools.finance.ui.navigation
 
@@ -26,6 +25,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -55,7 +55,6 @@ fun AppNavHost() {
 
     val showBottomBar = currentRoute == null || currentRoute in mainRoutes
 
-    // Пункты гамбургер-меню (для drawer)
     data class DrawerItem(val route: String, val icon: ImageVector, val labelRes: Int)
     val drawerItems = listOf(
         DrawerItem(Routes.HOME, Icons.Rounded.Home, R.string.tab_home),
