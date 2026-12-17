@@ -1,5 +1,6 @@
 // AppNavHost — корневой навигационный хост.
-// Этап 9: добавлен пункт «Долги» в гамбургер-меню и маршрут DEBTS.
+// Этап 10: TRANSACTION_NEW принимает query-аргументы для предзаполнения формы.
+// onAddClick (FAB «+») переведён на Routes.transactionNewRoute() — без параметров.
 
 package com.acetools.finance.ui.navigation
 
@@ -117,7 +118,7 @@ fun AppNavHost() {
                 composable(Routes.HOME) {
                     HomeScreen(
                         onMenuClick = { scope.launch { drawerState.open() } },
-                        onAddClick = { navController.navigate(Routes.TRANSACTION_NEW) },
+                        onAddClick = { navController.navigate(Routes.transactionNewRoute()) },
                         onAddAccountClick = { navController.navigate(Routes.accountEditRoute()) },
                         onAccountClick = { id -> navController.navigate(Routes.accountEditRoute(id)) },
                         onDebtsClick = { navController.navigate(Routes.DEBTS) }
@@ -131,7 +132,31 @@ fun AppNavHost() {
                     )
                 }
                 composable(Routes.SETTINGS) { SettingsScreen() }
-                composable(Routes.TRANSACTION_NEW) {
+                composable(
+                    route = Routes.TRANSACTION_NEW,
+                    arguments = listOf(
+                        navArgument("accountId") {
+                            type = NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        },
+                        navArgument("categoryId") {
+                            type = NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        },
+                        navArgument("toAccountId") {
+                            type = NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        },
+                        navArgument("type") {
+                            type = NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        }
+                    )
+                ) {
                     TransactionEditScreen(onDone = { navController.popBackStack() })
                 }
                 composable(
