@@ -1,5 +1,3 @@
-// AppDatabase — корневая БД Room.
-
 package com.acetools.finance.data.local
 
 import androidx.room.Database
@@ -24,7 +22,9 @@ import com.acetools.finance.data.local.entity.TransactionEntity
         DebtEntity::class,
         DebtPaymentEntity::class
     ],
-    version = 1,
+    // Этап 9.5: версия 2 — добавили affectsReports, debtId, isDebtCreation, accountId в долги.
+    // fallbackToDestructiveMigration() в AppModule пересоздаст БД (старые данные пропадут).
+    version = 2,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
