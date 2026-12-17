@@ -1,4 +1,5 @@
-// DebtRepository — репозиторий долгов и погашений.
+// DebtRepository — репозиторий долгов.
+// Этап 9: добавлены deleteDebtById, getTotalPaid, hasPayments.
 
 package com.acetools.finance.data.repository
 
@@ -31,8 +32,16 @@ class DebtRepository @Inject constructor(
 
     suspend fun deleteDebt(debt: DebtEntity) = debtDao.delete(debt)
 
+    suspend fun deleteDebtById(id: Long) = debtDao.deleteById(id)
+
     fun observePayments(debtId: Long): Flow<List<DebtPaymentEntity>> =
         debtPaymentDao.observeByDebt(debtId)
+
+    suspend fun getTotalPaid(debtId: Long): Long =
+        debtPaymentDao.getTotalPaid(debtId)
+
+    suspend fun hasPayments(debtId: Long): Boolean =
+        debtPaymentDao.getTotalPaid(debtId) > 0
 
     // Погашение долга: добавляет платёж и при полном погашении закрывает долг
     suspend fun repay(debt: DebtEntity, payment: DebtPaymentEntity) {
