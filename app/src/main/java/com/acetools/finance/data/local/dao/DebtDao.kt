@@ -1,5 +1,4 @@
-// DebtDao — DAO для таблицы debts.
-// Возвращает долги вместе с вычисленным остатком (remainingAmount).
+// DebtDao — DAO долгов.
 
 package com.acetools.finance.data.local.dao
 
@@ -16,8 +15,6 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface DebtDao {
-
-    // Все долги с остатком: сначала активные, потом закрытые
     @Query(
         """
         SELECT d.*,
@@ -30,7 +27,6 @@ interface DebtDao {
     )
     fun observeAllWithRemaining(): Flow<List<DebtWithRemaining>>
 
-    // Долги конкретного типа с остатком
     @Query(
         """
         SELECT d.*,
@@ -44,23 +40,15 @@ interface DebtDao {
     )
     fun observeByTypeWithRemaining(type: DebtType): Flow<List<DebtWithRemaining>>
 
-    // Долг по ID
     @Query("SELECT * FROM debts WHERE id = :id")
     suspend fun getById(id: Long): DebtEntity?
 
-    // Вставка долга
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(debt: DebtEntity): Long
 
-    // Обновление долга
-    @Update
-    suspend fun update(debt: DebtEntity)
+    @Update suspend fun update(debt: DebtEntity)
+    @Delete suspend fun delete(debt: DebtEntity)
 
-    // Удаление долга (каскадно удалит платежи)
-    @Delete
-    suspend fun delete(debt: DebtEntity)
-
-    // Удаление по ID
     @Query("DELETE FROM debts WHERE id = :id")
     suspend fun deleteById(id: Long)
 }
