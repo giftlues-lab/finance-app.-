@@ -1,7 +1,4 @@
-// AppDatabase — корневая база данных Room.
-// Содержит 5 таблиц: accounts, categories, transactions, debts, debt_payments.
-// Версия 1 — до первого публичного релиза.
-// exportSchema = false — схема не экспортируется в json (не нужна на данном этапе).
+// AppDatabase — корневая БД Room.
 
 package com.acetools.finance.data.local
 
@@ -32,14 +29,9 @@ import com.acetools.finance.data.local.entity.TransactionEntity
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
-
     abstract fun accountDao(): AccountDao
-
     abstract fun categoryDao(): CategoryDao
-
     abstract fun transactionDao(): TransactionDao
-
     abstract fun debtDao(): DebtDao
-
     abstract fun debtPaymentDao(): DebtPaymentDao
 }
