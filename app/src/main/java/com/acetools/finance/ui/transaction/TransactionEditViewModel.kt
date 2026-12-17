@@ -1,8 +1,12 @@
 // TransactionEditViewModel — ViewModel формы новой операции.
-// Этап 8: категории — только корневые; подкатегории — вторым полем (если есть).
+// Этап 10: читает предзаполнение из SavedStateHandle (accountId, categoryId,
+// toAccountId, type) — приходит из маршрута после drop монетки.
+// Также исправлен баг: при смене типа между INCOME и EXPENSE категория сбрасывается
+// (раньше сбрасывалась только при переходе в TRANSFER).
 
 package com.acetools.finance.ui.transaction
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acetools.finance.data.local.entity.AccountEntity
@@ -19,7 +23,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -34,7 +37,8 @@ import javax.inject.Inject
 class TransactionEditViewModel @Inject constructor(
     private val transactionRepository: TransactionRepository,
     private val categoryRepository: CategoryRepository,
-    private val accountRepository: AccountRepository
+    private val accountRepository: AccountRepository,
+    savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
     private val _form = MutableStateFlow(TransactionEditUiState())
@@ -67,25 +71,43 @@ class TransactionEditViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     init {
-        viewModelScope.launch {
-            _form.map { it.type }.distinctUntilChanged().collect { type ->
-                if (type == TransactionType.TRANSFER) {
-                    _form.update { it.copy(selectedCategoryId = null, selectedSubcategoryId = null) }
-                } else {
-                    _form.update { it.copy(selectedToAccountId = null) }
-                }
-                recomputeCanSave()
+        // --- Предзаполнение из query-аргументов маршрута ---
+        val accountId = savedStateHandle.get<String>("accountId")?.toLongOrNull()
+        val categoryId = savedStateHandle.get<String>("categoryId")?.toLongOrNull()
+        val toAccountId = savedStateHandle.get<String>("toAccountId")?.toLongOrNull()
+        val typeName = savedStateHandle.get<String>("type")
+        val type = typeName?.let {
+            runCatching { TransactionType.valueOf(it) }.getOrNull()
+        }
+
+        if (accountId != null || categoryId != null || toAccountId != null || type != null) {
+            _form.update {
+                it.copy(
+                    type = type ?: it.type,
+                    selectedAccountId = accountId ?: it.selectedAccountId,
+                    selectedCategoryId = categoryId ?: it.selectedCategoryId,
+                    selectedToAccountId = toAccountId ?: it.selectedToAccountId
+                )
             }
+            recomputeCanSave()
         }
     }
 
+    // Смена типа операции.
+    // При смене между INCOME ↔ EXPENSE категория сбрасывается (она относится к старому типу).
+    // При переходе в TRANSFER категория сбрасывается; поле toAccountId остаётся (если было).
+    // При выходе из TRANSFER — toAccountId сбрасывается.
     fun onTypeChange(type: TransactionType) {
-        _form.update {
-            it.copy(
+        _form.update { current ->
+            val typeChanged = current.type != type
+            current.copy(
                 type = type,
-                selectedCategoryId = if (type == TransactionType.TRANSFER) null else it.selectedCategoryId,
-                selectedSubcategoryId = if (type == TransactionType.TRANSFER) null else it.selectedSubcategoryId,
-                selectedToAccountId = if (type == TransactionType.TRANSFER) it.selectedToAccountId else null,
+                selectedCategoryId = if (type == TransactionType.TRANSFER || typeChanged) null
+                else current.selectedCategoryId,
+                selectedSubcategoryId = if (type == TransactionType.TRANSFER || typeChanged) null
+                else current.selectedSubcategoryId,
+                selectedToAccountId = if (type == TransactionType.TRANSFER) current.selectedToAccountId
+                else null,
                 saved = false
             )
         }
@@ -98,7 +120,6 @@ class TransactionEditViewModel @Inject constructor(
         recomputeCanSave()
     }
 
-    // При смене корневой категории сбрасываем подкатегорию
     fun onCategorySelected(id: Long) {
         _form.update { it.copy(selectedCategoryId = id, selectedSubcategoryId = null) }
         recomputeCanSave()
@@ -152,7 +173,6 @@ class TransactionEditViewModel @Inject constructor(
         if (amount <= 0) return
         val accountId = state.selectedAccountId ?: return
 
-        // Категория: если выбрана подкатегория — сохраняем её, иначе корневую
         val categoryId: Long? = when (state.type) {
             TransactionType.INCOME, TransactionType.EXPENSE ->
                 state.selectedSubcategoryId ?: state.selectedCategoryId
