@@ -1,6 +1,6 @@
 // DebtEditViewModel — ViewModel диалога создания/редактирования долга.
-// Если у долга уже есть погашения — тип и сумма заблокированы от изменения,
-// удаление запрещено.
+// Этап 9.5: добавлен выбор счёта (обязателен при создании).
+// При наличии погашений тип и сумма заблокированы, но счёт менять можно.
 
 package com.acetools.finance.ui.debts
 
@@ -8,31 +8,45 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acetools.finance.data.local.entity.DebtEntity
 import com.acetools.finance.data.local.entity.DebtType
+import com.acetools.finance.data.repository.AccountRepository
 import com.acetools.finance.data.repository.DebtRepository
 import com.acetools.finance.ui.components.MoneyParser
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class DebtEditViewModel @Inject constructor(
-    private val debtRepository: DebtRepository
+    private val debtRepository: DebtRepository,
+    private val accountRepository: AccountRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(DebtEditUiState())
     val state: StateFlow<DebtEditUiState> = _state.asStateFlow()
 
     fun openForCreate(type: DebtType) {
-        _state.value = DebtEditUiState(visible = true, isEdit = false, type = type)
+        viewModelScope.launch {
+            val accounts = accountRepository.observeActiveAccounts().first()
+            _state.value = DebtEditUiState(
+                visible = true,
+                isEdit = false,
+                type = type,
+                accounts = accounts,
+                accountId = null,
+                canSave = false
+            )
+        }
     }
 
     fun openForEdit(debtId: Long) {
         viewModelScope.launch {
             val debt = debtRepository.getById(debtId) ?: return@launch
+            val accounts = accountRepository.observeActiveAccounts().first()
             val hasPayments = debtRepository.hasPayments(debtId)
             _state.value = DebtEditUiState(
                 visible = true,
@@ -44,8 +58,10 @@ class DebtEditViewModel @Inject constructor(
                 createdAtEpochDay = debt.createdAt,
                 dueDateEpochDay = debt.dueDate,
                 note = debt.note ?: "",
+                accountId = debt.accountId,
+                accounts = accounts,
                 hasPayments = hasPayments,
-                canSave = debt.counterparty.isNotBlank()
+                canSave = debt.counterparty.isNotBlank() && debt.accountId != null
             )
         }
     }
@@ -53,6 +69,7 @@ class DebtEditViewModel @Inject constructor(
     fun onTypeChange(type: DebtType) {
         if (_state.value.hasPayments) return
         _state.update { it.copy(type = type) }
+        recomputeCanSave()
     }
 
     fun onCounterpartyChange(text: String) {
@@ -64,6 +81,11 @@ class DebtEditViewModel @Inject constructor(
         if (_state.value.hasPayments) return
         val filtered = text.filter { it.isDigit() || it == '.' || it == ',' }
         _state.update { it.copy(initialAmountText = filtered) }
+        recomputeCanSave()
+    }
+
+    fun onAccountSelected(id: Long) {
+        _state.update { it.copy(accountId = id) }
         recomputeCanSave()
     }
 
@@ -85,6 +107,7 @@ class DebtEditViewModel @Inject constructor(
 
     private fun validate(s: DebtEditUiState): Boolean {
         if (s.counterparty.isBlank()) return false
+        if (s.accountId == null) return false
         val amount = MoneyParser.toMinor(s.initialAmountText) ?: return false
         return amount > 0
     }
@@ -97,6 +120,7 @@ class DebtEditViewModel @Inject constructor(
         if (amount <= 0) return
         val cp = s.counterparty.trim()
         if (cp.isEmpty()) return
+        val accountId = s.accountId ?: return
 
         viewModelScope.launch {
             if (s.isEdit && s.editingId != null) {
@@ -108,7 +132,8 @@ class DebtEditViewModel @Inject constructor(
                         initialAmount = if (s.hasPayments) existing.initialAmount else amount,
                         createdAt = s.createdAtEpochDay,
                         dueDate = s.dueDateEpochDay,
-                        note = s.note.trim().ifEmpty { null }
+                        note = s.note.trim().ifEmpty { null },
+                        accountId = accountId
                     )
                 )
             } else {
@@ -119,7 +144,8 @@ class DebtEditViewModel @Inject constructor(
                         initialAmount = amount,
                         createdAt = s.createdAtEpochDay,
                         dueDate = s.dueDateEpochDay,
-                        note = s.note.trim().ifEmpty { null }
+                        note = s.note.trim().ifEmpty { null },
+                        accountId = accountId
                     )
                 )
             }
