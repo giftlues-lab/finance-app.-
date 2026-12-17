@@ -1,7 +1,5 @@
-// AppModule — Hilt-модуль.
-// Этап 8: добавлен fallbackToDestructiveMigration() — для dev-этапа.
-// ⚠️ При изменении схемы БД данные будут потеряны (пересоздание БД).
-// После этапа 13 (релиз) уберём fallback и начнём писать нормальные миграции.
+// AppModule — Hilt: БД и DAO.
+// fallbackToDestructiveMigration — dev-режим (после этапа 13 уберём).
 
 package com.acetools.finance.di
 
@@ -24,34 +22,17 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
-
     @Provides
     @Singleton
-    fun provideDatabase(
-        @ApplicationContext context: Context
-    ): AppDatabase = Room.databaseBuilder(
-        context,
-        AppDatabase::class.java,
-        "finance.db"
-    )
-        .addCallback(SeedCallback())
-        // Dev-этап: при изменении схемы БД пересоздаётся.
-        // После этапа 13 убрать и написать нормальные миграции.
-        .fallbackToDestructiveMigration()
-        .build()
+    fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
+        Room.databaseBuilder(context, AppDatabase::class.java, "finance.db")
+            .addCallback(SeedCallback())
+            .fallbackToDestructiveMigration()
+            .build()
 
-    @Provides
-    fun provideAccountDao(db: AppDatabase): AccountDao = db.accountDao()
-
-    @Provides
-    fun provideCategoryDao(db: AppDatabase): CategoryDao = db.categoryDao()
-
-    @Provides
-    fun provideTransactionDao(db: AppDatabase): TransactionDao = db.transactionDao()
-
-    @Provides
-    fun provideDebtDao(db: AppDatabase): DebtDao = db.debtDao()
-
-    @Provides
-    fun provideDebtPaymentDao(db: AppDatabase): DebtPaymentDao = db.debtPaymentDao()
+    @Provides fun provideAccountDao(db: AppDatabase): AccountDao = db.accountDao()
+    @Provides fun provideCategoryDao(db: AppDatabase): CategoryDao = db.categoryDao()
+    @Provides fun provideTransactionDao(db: AppDatabase): TransactionDao = db.transactionDao()
+    @Provides fun provideDebtDao(db: AppDatabase): DebtDao = db.debtDao()
+    @Provides fun provideDebtPaymentDao(db: AppDatabase): DebtPaymentDao = db.debtPaymentDao()
 }
