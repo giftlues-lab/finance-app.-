@@ -1,6 +1,7 @@
 // AppNavHost — корневой навигационный хост.
-// Этап 10: TRANSACTION_NEW принимает query-аргументы для предзаполнения формы.
-// onAddClick (FAB «+») переведён на Routes.transactionNewRoute() — без параметров.
+// Этап 10: HomeScreen получает onCoinDrop — обработка drop монетки.
+//   • drop на категорию → transactionNewRoute(accountId, categoryId, type);
+//   • drop на счёт → transactionNewRoute(accountId, toAccountId, type = TRANSFER).
 
 package com.acetools.finance.ui.navigation
 
@@ -34,10 +35,12 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.acetools.finance.R
+import com.acetools.finance.data.local.entity.TransactionType
 import com.acetools.finance.ui.accounts.AccountEditScreen
 import com.acetools.finance.ui.accounts.AccountsScreen
 import com.acetools.finance.ui.categories.CategoriesScreen
 import com.acetools.finance.ui.debts.DebtsScreen
+import com.acetools.finance.ui.home.DropTarget
 import com.acetools.finance.ui.home.HomeScreen
 import com.acetools.finance.ui.reports.ReportsScreen
 import com.acetools.finance.ui.settings.SettingsScreen
@@ -121,7 +124,22 @@ fun AppNavHost() {
                         onAddClick = { navController.navigate(Routes.transactionNewRoute()) },
                         onAddAccountClick = { navController.navigate(Routes.accountEditRoute()) },
                         onAccountClick = { id -> navController.navigate(Routes.accountEditRoute(id)) },
-                        onDebtsClick = { navController.navigate(Routes.DEBTS) }
+                        onDebtsClick = { navController.navigate(Routes.DEBTS) },
+                        onCoinDrop = { sourceAccountId, target ->
+                            val route = when (target) {
+                                is DropTarget.Category -> Routes.transactionNewRoute(
+                                    accountId = sourceAccountId,
+                                    categoryId = target.category.id,
+                                    type = target.type
+                                )
+                                is DropTarget.Account -> Routes.transactionNewRoute(
+                                    accountId = sourceAccountId,
+                                    toAccountId = target.account.account.id,
+                                    type = TransactionType.TRANSFER
+                                )
+                            }
+                            navController.navigate(route)
+                        }
                     )
                 }
                 composable(Routes.REPORTS) { ReportsScreen() }
