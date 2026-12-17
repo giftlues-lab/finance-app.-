@@ -1,10 +1,9 @@
 // DebtEditDialog — модальный диалог создания/редактирования долга.
-// При наличии погашений поля «Тип» и «Сумма» заблокированы.
+// Этап 9.5: добавлен обязательный выбор счёта (AccountSelector).
 
 package com.acetools.finance.ui.debts
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -53,6 +52,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.acetools.finance.R
 import com.acetools.finance.data.local.entity.DebtType
+import com.acetools.finance.ui.components.AccountSelector
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -107,18 +107,16 @@ fun DebtEditDialog(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 460.dp)
+                        .heightIn(max = 480.dp)
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    // Тип
                     SegmentedButtonTypeSwitcher(
                         selected = state.type,
                         enabled = !state.hasPayments,
                         onSelect = viewModel::onTypeChange
                     )
 
-                    // Кому / от кого
                     OutlinedTextField(
                         value = state.counterparty,
                         onValueChange = viewModel::onCounterpartyChange,
@@ -127,7 +125,15 @@ fun DebtEditDialog(
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    // Сумма
+                    // Этап 9.5: выбор счёта (обязателен). Счёт можно менять даже при погашениях.
+                    val selectedAccount = state.accounts.find { it.id == state.accountId }
+                    AccountSelector(
+                        label = stringResource(R.string.debt_label_account),
+                        selected = selectedAccount,
+                        accounts = state.accounts,
+                        onSelect = { viewModel.onAccountSelected(it.id) }
+                    )
+
                     OutlinedTextField(
                         value = state.initialAmountText,
                         onValueChange = viewModel::onAmountChange,
@@ -145,7 +151,6 @@ fun DebtEditDialog(
                         )
                     }
 
-                    // Дата возникновения
                     val createdStr = LocalDate.ofEpochDay(state.createdAtEpochDay)
                         .format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
                     OutlinedButton(
@@ -155,7 +160,6 @@ fun DebtEditDialog(
                         Text("${stringResource(R.string.debt_label_created_at)}: $createdStr")
                     }
 
-                    // Срок возврата (опционально)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
@@ -179,7 +183,6 @@ fun DebtEditDialog(
                         }
                     }
 
-                    // Заметка
                     OutlinedTextField(
                         value = state.note,
                         onValueChange = viewModel::onNoteChange,
@@ -188,7 +191,6 @@ fun DebtEditDialog(
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    // Удалить (только при редактировании)
                     if (state.isEdit) {
                         OutlinedButton(
                             onClick = viewModel::requestDelete,
@@ -221,7 +223,6 @@ fun DebtEditDialog(
         }
     }
 
-    // DatePicker для даты возникновения
     if (showCreatedPicker) {
         val st = rememberDatePickerState(
             initialSelectedDateMillis = state.createdAtEpochDay * MILLIS_PER_DAY
@@ -244,7 +245,6 @@ fun DebtEditDialog(
         ) { DatePicker(state = st) }
     }
 
-    // DatePicker для срока возврата
     if (showDuePicker) {
         val st = rememberDatePickerState(
             initialSelectedDateMillis = (state.dueDateEpochDay ?: state.createdAtEpochDay) * MILLIS_PER_DAY
@@ -267,7 +267,6 @@ fun DebtEditDialog(
         ) { DatePicker(state = st) }
     }
 
-    // Подтверждение удаления
     if (state.showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = viewModel::cancelDelete,
@@ -289,7 +288,6 @@ fun DebtEditDialog(
         )
     }
 
-    // Ошибка удаления
     if (state.deleteBlocked) {
         AlertDialog(
             onDismissRequest = viewModel::dismissDeleteBlocked,
