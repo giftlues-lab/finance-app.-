@@ -125,4 +125,7 @@
     <string name="debt_repay_label_note">Note</string>
     <string name="debt_repay_action_all">Repay all</string>
     <string name="debt_repay_action_all_receive">Receive all</string>
+<string name="debt_label_account">Account</string>
+<string name="debt_repay_label_account">Account</string>
+<string name="debt_account_format">Account: %1$s</string>
 </resources>
