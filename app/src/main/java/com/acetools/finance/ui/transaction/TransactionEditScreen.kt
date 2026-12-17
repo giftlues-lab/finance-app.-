@@ -1,5 +1,5 @@
 // TransactionEditScreen — форма новой операции.
-// Этап 8: выбор корневой категории + поле «Подкатегория» (появляется, если есть).
+// Этап 9.5: AccountSelector вынесен в общий компонент.
 
 package com.acetools.finance.ui.transaction
 
@@ -52,9 +52,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.acetools.finance.R
-import com.acetools.finance.data.local.entity.AccountEntity
 import com.acetools.finance.data.local.entity.CategoryEntity
 import com.acetools.finance.data.local.entity.TransactionType
+import com.acetools.finance.ui.components.AccountSelector
 import com.acetools.finance.ui.components.CircleIcon
 import com.acetools.finance.ui.theme.IconMapper
 import java.time.LocalDate
@@ -119,7 +119,6 @@ fun TransactionEditScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            // Категория — только для дохода/расхода
             if (form.type != TransactionType.TRANSFER) {
                 val selectedCategory = categories.find { it.id == form.selectedCategoryId }
                 CategorySelector(
@@ -128,7 +127,6 @@ fun TransactionEditScreen(
                     onSelect = { viewModel.onCategorySelected(it.id) }
                 )
 
-                // Подкатегория — только если у выбранной корневой есть подкатегории
                 if (subcategories.isNotEmpty()) {
                     val selectedSub = subcategories.find { it.id == form.selectedSubcategoryId }
                     SubcategorySelector(
@@ -139,7 +137,6 @@ fun TransactionEditScreen(
                 }
             }
 
-            // Счёт
             if (form.type == TransactionType.TRANSFER) {
                 val selectedFrom = accounts.find { it.id == form.selectedAccountId }
                 val selectedTo = accounts.find { it.id == form.selectedToAccountId }
@@ -166,7 +163,6 @@ fun TransactionEditScreen(
                 )
             }
 
-            // Дата
             val dateStr = LocalDate.ofEpochDay(form.dateEpochDay)
                 .format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
             OutlinedButton(
@@ -176,7 +172,6 @@ fun TransactionEditScreen(
                 Text(text = "${stringResource(R.string.transaction_label_date)}: $dateStr")
             }
 
-            // Комментарий
             OutlinedTextField(
                 value = form.note,
                 onValueChange = viewModel::onNoteChange,
@@ -336,7 +331,6 @@ private fun SubcategorySelector(
                 }
             }
             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                // «Без подкатегории» — операция на корневой
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.subcategory_not_selected)) },
                     onClick = {
@@ -362,67 +356,6 @@ private fun SubcategorySelector(
                         },
                         onClick = {
                             onSelect(sub)
-                            expanded = false
-                        }
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun AccountSelector(
-    label: String,
-    selected: AccountEntity?,
-    accounts: List<AccountEntity>,
-    onSelect: (AccountEntity) -> Unit
-) {
-    var expanded by remember { mutableStateOf(false) }
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 4.dp)
-        )
-        Box {
-            OutlinedButton(
-                onClick = { expanded = true },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                if (selected != null) {
-                    CircleIcon(
-                        icon = IconMapper.get(selected.icon),
-                        color = Color(selected.color),
-                        size = 24.dp,
-                        iconSize = 14.dp
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(selected.name)
-                } else {
-                    Text(stringResource(R.string.transaction_not_selected))
-                }
-            }
-            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                accounts.forEach { acc ->
-                    DropdownMenuItem(
-                        text = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                CircleIcon(
-                                    icon = IconMapper.get(acc.icon),
-                                    color = Color(acc.color),
-                                    size = 24.dp,
-                                    iconSize = 14.dp
-                                )
-                                Text(acc.name)
-                            }
-                        },
-                        onClick = {
-                            onSelect(acc)
                             expanded = false
                         }
                     )
