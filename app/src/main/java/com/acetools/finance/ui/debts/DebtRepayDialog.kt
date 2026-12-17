@@ -1,4 +1,5 @@
 // DebtRepayDialog — модальный диалог погашения долга.
+// Этап 9.5: добавлен обязательный выбор счёта (по умолчанию — счёт долга).
 
 package com.acetools.finance.ui.debts
 
@@ -41,6 +42,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.acetools.finance.R
 import com.acetools.finance.data.local.entity.DebtType
+import com.acetools.finance.ui.components.AccountSelector
 import com.acetools.finance.ui.components.MoneyFormatter
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -134,6 +136,15 @@ fun DebtRepayDialog(
                             )
                         )
                     }
+
+                    // Этап 9.5: выбор счёта (по умолчанию — счёт долга)
+                    val selectedAccount = state.accounts.find { it.id == state.accountId }
+                    AccountSelector(
+                        label = stringResource(R.string.debt_repay_label_account),
+                        selected = selectedAccount,
+                        accounts = state.accounts,
+                        onSelect = { viewModel.onAccountSelected(it.id) }
+                    )
 
                     val dateStr = LocalDate.ofEpochDay(state.paidAtEpochDay)
                         .format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
