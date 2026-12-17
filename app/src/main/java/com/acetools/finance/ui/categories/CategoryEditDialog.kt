@@ -1,7 +1,9 @@
 // CategoryEditDialog — модальный диалог создания/редактирования категории.
-// Исправлено: вместо AlertDialog используется кастомный Dialog с usePlatformDefaultWidth = false,
-// Surface и прокручиваемым Column. Сетка иконок — 5 колонок по 40.dp, цвета — 6 колонок по 32.dp.
-// Это исключает обрезание справа и снизу на любых экранах.
+// Исправлено:
+//   • 6 колонок в сетке иконок (30 иконок = 5 полных рядов) — нет пустоты справа;
+//   • Arrangement.SpaceBetween — иконки равномерно по ширине;
+//   • компактные размеры (иконки 40dp, цвета 34dp, отступы 6-8dp);
+//   • высота тела ограничена 420dp — всё помещается без лишней прокрутки.
 
 package com.acetools.finance.ui.categories
 
@@ -54,7 +56,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.acetools.finance.R
 import com.acetools.finance.ui.theme.IconMapper
 
-// Палитра из 12 неповторяющихся цветов
+// Палитра из 12 неповторяющихся цветов (12 = 2 ряда × 6)
 val CATEGORY_COLORS: List<Long> = listOf(
     0xFF2E7D6B, // тёмно-бирюзовый
     0xFF27AE60, // зелёный
@@ -70,14 +72,13 @@ val CATEGORY_COLORS: List<Long> = listOf(
     0xFF56CCF2  // голубой
 )
 
-// Набор из 30 иконок (ключи соответствуют IconMapper)
+// Набор из 30 иконок (30 = 5 рядов × 6)
 val CATEGORY_ICONS: List<String> = listOf(
-    "shopping_cart", "local_cafe", "restaurant", "directions_bus", "directions_car",
-    "local_gas_station", "home", "build", "medical_services", "spa",
-    "checkroom", "movie", "music_note", "sports_soccer", "fitness_center",
-    "school", "flight", "pets", "phone_android", "receipt_long",
-    "card_giftcard", "work", "trending_up", "savings", "attach_money",
-    "business", "monetization_on", "shopping_bag", "local_grocery_store", "category"
+    "shopping_cart", "local_cafe", "restaurant", "directions_bus", "directions_car", "local_gas_station",
+    "home", "build", "medical_services", "spa", "checkroom", "movie",
+    "music_note", "sports_soccer", "fitness_center", "school", "flight", "pets",
+    "phone_android", "receipt_long", "card_giftcard", "work", "trending_up", "savings",
+    "attach_money", "business", "monetization_on", "shopping_bag", "local_grocery_store", "category"
 )
 
 @Composable
@@ -96,28 +97,24 @@ fun CategoryEditDialog(
 
     if (!state.visible) return
 
-    // Кастомный Dialog на всю ширину экрана (с отступами) + Surface
     Dialog(
         onDismissRequest = {
             viewModel.dismiss()
             onDismiss()
         },
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false
-        )
+        properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
-                .heightIn(max = 600.dp),
+                .padding(horizontal = 16.dp, vertical = 24.dp),
             shape = MaterialTheme.shapes.large,
             tonalElevation = 6.dp
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp)
+                    .padding(16.dp)
             ) {
                 // Заголовок
                 Text(
@@ -125,17 +122,18 @@ fun CategoryEditDialog(
                         if (state.isEdit) R.string.category_edit_title
                         else R.string.category_new_title
                     ),
-                    style = MaterialTheme.typography.titleLarge
+                    style = MaterialTheme.typography.titleMedium
                 )
 
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(8.dp))
 
-                // Прокручиваемое тело формы
+                // Тело формы (прокручивается только если не помещается)
                 Column(
                     modifier = Modifier
-                        .weight(1f, fill = false)
+                        .fillMaxWidth()
+                        .heightIn(max = 420.dp)
                         .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     // Название
                     OutlinedTextField(
@@ -191,7 +189,7 @@ fun CategoryEditDialog(
                     }
                 }
 
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(8.dp))
 
                 // Кнопки внизу
                 Row(
@@ -222,9 +220,7 @@ fun CategoryEditDialog(
         AlertDialog(
             onDismissRequest = viewModel::cancelDelete,
             title = { Text(stringResource(R.string.category_delete_confirm_title)) },
-            text = {
-                Text(stringResource(R.string.category_delete_confirm_text, state.name))
-            },
+            text = { Text(stringResource(R.string.category_delete_confirm_text, state.name)) },
             confirmButton = {
                 TextButton(onClick = viewModel::confirmDelete) {
                     Text(
@@ -308,17 +304,17 @@ private fun ParentSelector(
     }
 }
 
-// Сетка иконок: 5 колонок по 40.dp
+// Сетка иконок: 6 колонок × 5 рядов, SpaceBetween по ширине
 @Composable
 private fun IconGrid(
     selected: String,
     onSelect: (String) -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        CATEGORY_ICONS.chunked(5).forEach { row ->
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        CATEGORY_ICONS.chunked(6).forEach { row ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 row.forEach { key ->
                     val isSel = key == selected
@@ -345,29 +341,28 @@ private fun IconGrid(
                         )
                     }
                 }
-                repeat(5 - row.size) { Spacer(Modifier.size(40.dp)) }
             }
         }
     }
 }
 
-// Палитра цветов: 6 колонок по 32.dp
+// Палитра цветов: 6 колонок × 2 ряда, SpaceBetween по ширине
 @Composable
 private fun ColorPalette(
     selected: Long,
     onSelect: (Long) -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         CATEGORY_COLORS.chunked(6).forEach { row ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 row.forEach { colorValue ->
                     val isSel = colorValue == selected
                     Box(
                         modifier = Modifier
-                            .size(32.dp)
+                            .size(34.dp)
                             .clip(CircleShape)
                             .background(Color(colorValue))
                             .then(
@@ -389,7 +384,6 @@ private fun ColorPalette(
                         }
                     }
                 }
-                repeat(6 - row.size) { Spacer(Modifier.size(32.dp)) }
             }
         }
     }
