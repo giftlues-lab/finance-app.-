@@ -1,5 +1,3 @@
-// CategoryDao — DAO категорий (дерево 2 уровня).
-
 package com.acetools.finance.data.local.dao
 
 import androidx.room.Dao
@@ -16,6 +14,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CategoryDao {
+
     @Query("SELECT * FROM categories WHERE isArchived = 0 ORDER BY sortOrder ASC, id ASC")
     fun observeActive(): Flow<List<CategoryEntity>>
 
@@ -53,6 +52,7 @@ interface CategoryDao {
     @Query("SELECT COUNT(*) FROM categories WHERE parentId = :parentId")
     suspend fun countSubcategories(parentId: Long): Int
 
+    // Этап 9.5: фильтруем долговые операции (affectsReports = 0) — они не искажают суммы категорий.
     @Query(
         """
         SELECT COALESCE(c.parentId, c.id) AS categoryId, SUM(t.amount) AS totalAmount
@@ -60,6 +60,7 @@ interface CategoryDao {
         JOIN categories c ON t.categoryId = c.id
         WHERE t.type = :type
           AND t.categoryId IS NOT NULL
+          AND t.affectsReports = 1
           AND t.date BETWEEN :fromDay AND :toDay
         GROUP BY COALESCE(c.parentId, c.id)
         """
