@@ -1,7 +1,6 @@
-// DebtEditUiState — состояние диалога создания/редактирования долга.
-
 package com.acetools.finance.ui.debts
 
+import com.acetools.finance.data.local.entity.AccountEntity
 import com.acetools.finance.data.local.entity.DebtType
 import java.time.LocalDate
 
@@ -16,6 +15,11 @@ data class DebtEditUiState(
     val dueDateEpochDay: Long? = null,
     val note: String = "",
     val hasPayments: Boolean = false,
+
+    // Этап 9.5: счёт долга и список доступных счетов для выпадающего списка
+    val accountId: Long? = null,
+    val accounts: List<AccountEntity> = emptyList(),
+
     val canSave: Boolean = false,
     val saved: Boolean = false,
     val deleted: Boolean = false,
